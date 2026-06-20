@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Centro de Diagnóstico · Flutter &amp; Dart</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#0a1420;
+    --bg-panel:#101d2c;
+    --bg-panel-2:#0d1826;
+    --bg-raised:#16273a;
+    --border:rgba(255,255,255,.09);
+    --border-soft:rgba(255,255,255,.05);
+    --text-1:#e8eef6;
+    --text-2:#93a7bd;
+    --text-3:#5f7e93;
+    --cyan:#1ec3f7;
+    --blue:#2f8fd6;
+    --amber:#ffb44d;
+    --red:#ff6b6b;
+    --green:#43d68a;
+    --mono:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans:'Inter', system-ui, sans-serif;
+    --display:'Space Grotesk', var(--sans);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1100px 480px at 12% -10%, rgba(30,195,247,.10), transparent 60%),
+      radial-gradient(900px 420px at 100% 0%, rgba(47,143,214,.10), transparent 55%),
+      var(--bg-deep);
+    color:var(--text-1);
+    font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+
+  .app{
+    max-width:980px;
+    margin:0 auto;
+    padding:28px 20px 60px;
+  }
+
+  /* ---------- topbar ---------- */
+  .topbar{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:16px;
+    padding-bottom:22px;
+    margin-bottom:22px;
+    border-bottom:1px solid var(--border);
+    flex-wrap:wrap;
+  }
+  .brand-eyebrow{
+    display:flex;align-items:center;gap:8px;
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:.06em;
+    color:var(--cyan);
+    text-transform:uppercase;
+    margin-bottom:8px;
+  }
+  .pulse-dot{
+    width:8px;height:8px;border-radius:50%;
+    background:var(--green);
+    box-shadow:0 0 0 0 rgba(67,214,138,.6);
+    animation:pulse 2.2s infinite;
+    flex-shrink:0;
+  }
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(67,214,138,.55);}
+    70%{box-shadow:0 0 0 9px rgba(67,214,138,0);}
+    100%{box-shadow:0 0 0 0 rgba(67,214,138,0);}
+  }
+  .topbar h1{
+    font-family:var(--display);
+    font-size:clamp(22px,3.4vw,30px);
+    font-weight:700;
+    margin:0 0 6px;
+    letter-spacing:-.01em;
+  }
+  .topbar p{
+    margin:0;
+    color:var(--text-2);
+    font-size:14px;
+    max-width:52ch;
+  }
+  .session-tag{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--text-2);
+    background:var(--bg-panel);
+    border:1px solid var(--border);
+    padding:9px 13px;
+    border-radius:8px;
+    white-space:nowrap;
+  }
+  .session-tag b{color:var(--text-1);font-weight:600;}
+
+  /* ---------- stats ---------- */
+  .stats{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:10px;
+    margin-bottom:18px;
+  }
+  .stat{
+    background:var(--bg-panel);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:14px 14px 12px;
+  }
+  .stat-label{
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--text-2);
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    margin-bottom:6px;
+  }
+  .stat-value{
+    font-family:var(--display);
+    font-size:24px;
+    font-weight:700;
+  }
+  .stat-value.accent-red{color:var(--red);}
+  .stat-value.accent-green{color:var(--green);}
+  .progress-track{
+    margin-top:9px;height:5px;border-radius:4px;
+    background:rgba(255,255,255,.07);
+    overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,var(--cyan),var(--green));
+    transition:width .4s ease;
+  }
+
+  /* ---------- controls ---------- */
+  .controls{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:16px;
+    flex-wrap:wrap;
+  }
+  .filters{
+    display:flex;gap:6px;
+    background:var(--bg-panel);
+    border:1px solid var(--border);
+    padding:4px;
+    border-radius:9px;
+  }
+  .filter-btn{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--text-2);
+    background:transparent;
+    border:none;
+    padding:7px 12px;
+    border-radius:6px;
+    cursor:pointer;
+    transition:background .15s, color .15s;
+  }
+  .filter-btn:hover{color:var(--text-1);}
+  .filter-btn.active{
+    background:var(--bg-raised);
+    color:var(--cyan);
+  }
+  .toggle-all-btn{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--text-2);
+    background:var(--bg-panel);
+    border:1px solid var(--border);
+    padding:8px 13px;
+    border-radius:8px;
+    cursor:pointer;
+    transition:border-color .15s, color .15s;
+  }
+  .toggle-all-btn:hover{color:var(--text-1);border-color:rgba(255,255,255,.2);}
+
+  /* ---------- tickets ---------- */
+  .tickets{display:flex;flex-direction:column;gap:10px;}
+  .ticket{
+    background:var(--bg-panel);
+    border:1px solid var(--border);
+    border-left:3px solid var(--text-3);
+    border-radius:10px;
+    overflow:hidden;
+    transition:border-color .2s, opacity .2s;
+  }
+  .ticket[data-severity="critico"]{border-left-color:var(--red);}
+  .ticket[data-severity="alto"]{border-left-color:var(--amber);}
+  .ticket[data-severity="media"]{border-left-color:var(--cyan);}
+  .ticket[data-status="resuelto"]{opacity:.62;}
+  .ticket.hidden{display:none;}
+
+  .ticket-header{
+    width:100%;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    background:none;
+    border:none;
+    color:inherit;
+    text-align:left;
+    padding:15px 16px;
+    cursor:pointer;
+    font-family:inherit;
+  }
+  .ticket-header:hover{background:var(--bg-raised);}
+  .ticket-id{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--text-2);
+    flex-shrink:0;
+    width:62px;
+  }
+  .ticket-title{
+    flex:1;
+    font-size:14.5px;
+    font-weight:500;
+    color:var(--text-1);
+    min-width:160px;
+  }
+  .badge{
+    font-family:var(--mono);
+    font-size:10.5px;
+    letter-spacing:.03em;
+    padding:3px 9px;
+    border-radius:99px;
+    border:1px solid var(--border);
+    white-space:nowrap;
+    flex-shrink:0;
+  }
+  .badge-critico{color:var(--red);border-color:rgba(255,107,107,.35);background:rgba(255,107,107,.08);}
+  .badge-alto{color:var(--amber);border-color:rgba(255,180,77,.35);background:rgba(255,180,77,.08);}
+  .badge-media{color:var(--cyan);border-color:rgba(30,195,247,.35);background:rgba(30,195,247,.08);}
+  .badge-platform{color:var(--text-2);}
+  .badge-status{display:none;}
+  .ticket[data-status="resuelto"] .badge-status{
+    display:inline-block;
+    color:var(--green);
+    border-color:rgba(67,214,138,.35);
+    background:rgba(67,214,138,.08);
+  }
+  .chevron{
+    font-family:var(--mono);
+    color:var(--text-2);
+    transition:transform .25s ease;
+    flex-shrink:0;
+  }
+  .ticket-header[aria-expanded="true"] .chevron{transform:rotate(180deg);}
+
+  .ticket-body{
+    max-height:0;
+    overflow:hidden;
+    transition:max-height .32s ease;
+  }
+  .ticket-body-inner{
+    padding:2px 18px 20px 18px;
+    border-top:1px solid var(--border-soft);
+  }
+  .ticket-body-inner h4{
+    font-family:var(--mono);
+    font-size:11.5px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--cyan);
+    margin:18px 0 8px;
+  }
+  .ticket-body-inner ul,
+  .ticket-body-inner ol{
+    margin:0;
+    padding-left:19px;
+    color:var(--text-2);
+    font-size:13.6px;
+    line-height:1.65;
+  }
+  .ticket-body-inner li{margin-bottom:4px;}
+  .ticket-body-inner li b, .ticket-body-inner li strong{color:var(--text-1);font-weight:600;}
+  .ticket-body-inner li code{
+    font-family:var(--mono);
+    font-size:12.5px;
+    background:rgba(255,255,255,.06);
+    padding:1px 5px;
+    border-radius:4px;
+    color:#bfe6f9;
+  }
+
+  .code-window{
+    margin-top:12px;
+    background:var(--bg-panel-2);
+    border:1px solid var(--border);
+    border-radius:9px;
+    overflow:hidden;
+  }
+  .code-window-bar{
+    display:flex;align-items:center;gap:7px;
+    padding:9px 12px;
+    background:var(--bg-raised);
+    border-bottom:1px solid var(--border);
+  }
+  .code-window-bar span:not(.code-filename){
+    width:9px;height:9px;border-radius:50%;
+    background:rgba(255,255,255,.15);
+  }
+  .code-window-bar span:nth-child(1){background:#ff6b6b;opacity:.6;}
+  .code-window-bar span:nth-child(2){background:#ffb44d;opacity:.6;}
+  .code-window-bar span:nth-child(3){background:#43d68a;opacity:.6;}
+  .code-filename{
+    font-family:var(--mono);
+    font-size:11.5px;
+    color:var(--text-2);
+    margin-left:6px;
+  }
+  .code-window pre{
+    margin:0;padding:14px 16px;
+    overflow-x:auto;
+  }
+  .code-window code{
+    font-family:var(--mono);
+    font-size:12.6px;
+    line-height:1.65;
+    color:#cfe3f0;
+    white-space:pre;
+  }
+  .cmt{color:#5f7e93;}
+  .bad{color:#ff8a8a;}
+  .good{color:#7fe0a8;}
+
+  .resolve-toggle{
+    display:flex;align-items:center;gap:9px;
+    margin-top:16px;
+    padding-top:14px;
+    border-top:1px solid var(--border-soft);
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--text-2);
+    cursor:pointer;
+    user-select:none;
+  }
+  .resolve-checkbox{
+    appearance:none;
+    width:16px;height:16px;
+    border:1px solid var(--border);
+    border-radius:4px;
+    background:var(--bg-panel-2);
+    cursor:pointer;
+    position:relative;
+    flex-shrink:0;
+  }
+  .resolve-checkbox:checked{
+    background:var(--green);
+    border-color:var(--green);
+  }
+  .resolve-checkbox:checked::after{
+    content:"✓";
+    position:absolute;inset:0;
+    display:flex;align-items:center;justify-content:center;
+    font-size:11px;color:#06291a;
+  }
+  .resolve-checkbox:focus-visible,
+  .filter-btn:focus-visible,
+  .toggle-all-btn:focus-visible,
+  .ticket-header:focus-visible{
+    outline:2px solid var(--cyan);
+    outline-offset:2px;
+  }
+
+  footer{
+    margin-top:30px;
+    text-align:center;
+    font-size:12px;
+    color:var(--text-3);
+    font-family:var(--mono);
+  }
+
+  @media (max-width:680px){
+    .stats{grid-template-columns:repeat(2,1fr);}
+    .ticket-title{min-width:100%;order:1;}
+    .ticket-header{flex-wrap:wrap;}
+    .session-tag{order:2;}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important;transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div>
+      <div class="brand-eyebrow"><span class="pulse-dot"></span> Centro de diagnóstico activo</div>
+      <h1>Mesa de soporte Flutter &amp; Dart</h1>
+      <p>4 reportes abiertos sobre la app de pedidos. Diagnóstico de causa raíz, qué revisar en el código y la solución propuesta para cada caso.</p>
+    </div>
+    <div class="session-tag">sesión <b>#CASO-04</b><br>stack: Flutter · Dart</div>
+  </header>
+
+  <section class="stats" aria-label="Resumen de tickets">
+    <div class="stat">
+      <div class="stat-label">Tickets totales</div>
+      <div class="stat-value">4</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Severidad crítica</div>
+      <div class="stat-value accent-red">1</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Resueltos</div>
+      <div class="stat-value accent-green" id="resolved-count">0/4</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Progreso</div>
+      <div class="stat-value" id="progress-pct">0%</div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+  </section>
+
+  <section class="controls">
+    <div class="filters" role="tablist" aria-label="Filtrar tickets">
+      <button class="filter-btn active" data-filter="todos">Todos</button>
+      <button class="filter-btn" data-filter="abierto">Abiertos</button>
+      <button class="filter-btn" data-filter="resuelto">Resueltos</button>
+    </div>
+    <button class="toggle-all-btn" id="toggle-all">Expandir todo</button>
+  </section>
+
+  <main class="tickets" id="tickets">
+
+    <!-- TICKET 1 -->
+    <article class="ticket" data-severity="alto" data-status="abierto">
+      <button class="ticket-header" aria-expanded="false">
+        <span class="ticket-id">FLT-101</span>
+        <span class="ticket-title">La app se congela al cargar la lista de productos</span>
+        <span class="badge badge-alto">Alto</span>
+        <span class="badge badge-platform">Android · iOS</span>
+        <span class="badge badge-status">Resuelto</span>
+        <span class="chevron">⌄</span>
+      </button>
+      <div class="ticket-body">
+        <div class="ticket-body-inner">
+          <h4>Diagnóstico</h4>
+          <ul>
+            <li>El parseo del JSON de la respuesta se hace en el <b>hilo principal (UI isolate)</b>, bloqueando los frames mientras la lista es grande.</li>
+            <li>Se está usando <code>ListView</code> con todos los widgets construidos de una vez, en lugar de <code>ListView.builder</code> con construcción perezosa.</li>
+            <li>No hay paginación ni scroll infinito: la app intenta traer y renderizar el catálogo completo en una sola llamada.</li>
+            <li>Las imágenes de producto se cargan en resolución completa sin caché, generando picos de uso de memoria y de CPU al hacer scroll.</li>
+            <li>Posible <code>setState()</code> innecesario en cada item, provocando reconstrucciones de todo el árbol de widgets.</li>
+          </ul>
+
+          <h4>Qué revisar en el código</h4>
+          <ul>
+            <li>El método <code>build()</code> de la pantalla de catálogo: ¿hace trabajo pesado (parseo, ordenamiento, filtrado) ahí mismo?</li>
+            <li>Si la carga de datos usa <code>FutureBuilder</code>/<code>StreamBuilder</code> correctamente o si se espera el <code>Future</code> fuera de ese ciclo.</li>
+            <li>Si existe algún <code>await</code> faltante que deje correr el parseo de forma síncrona.</li>
+            <li>Perfilar con <b>Flutter DevTools → Performance</b> para ubicar el frame exacto que se "atasca" (jank).</li>
+          </ul>
+
+          <h4>Solución propuesta</h4>
+          <ol>
+            <li>Mover el parseo del JSON a un isolate aparte con <code>compute()</code> para no bloquear la UI.</li>
+            <li>Cambiar a <code>ListView.builder</code> (o <code>SliverList</code>) para construir solo los items visibles.</li>
+            <li>Implementar paginación o scroll infinito en la API y en el cliente.</li>
+            <li>Cachear imágenes con un paquete como <code>cached_network_image</code> y limitar su resolución.</li>
+            <li>Confirmar la mejora midiendo de nuevo en DevTools.</li>
+          </ol>
+
+          <div class="code-window">
+            <div class="code-window-bar"><span></span><span></span><span></span><span class="code-filename">productos_service.dart</span></div>
+            <pre><code><span class="cmt">// ❌ Antes: el parseo bloquea el hilo de la UI</span>
+Future&lt;List&lt;Producto&gt;&gt; cargarProductos() async {
+  final response = await api.get(<span class="good">'/productos'</span>);
+  <span class="bad">final data = jsonDecode(response.body);</span> <span class="cmt">// bloquea con listas grandes</span>
+  return data.map((e) =&gt; Producto.fromJson(e)).toList();
+}
+
+<span class="cmt">// ✅ Después: el parseo corre en un isolate aparte</span>
+Future&lt;List&lt;Producto&gt;&gt; cargarProductos() async {
+  final response = await api.get(<span class="good">'/productos'</span>);
+  return compute(_parseProductos, response.body);
+}
+
+List&lt;Producto&gt; _parseProductos(String body) {
+  final data = jsonDecode(body) as List;
+  return data.map((e) =&gt; Producto.fromJson(e)).toList();
+}</code></pre>
+          </div>
+
+          <label class="resolve-toggle">
+            <input type="checkbox" class="resolve-checkbox" />
+            Marcar como estudiado / resuelto
+          </label>
+        </div>
+      </div>
+    </article>
+
+    <!-- TICKET 2 -->
+    <article class="ticket" data-severity="critico" data-status="abierto">
+      <button class="ticket-header" aria-expanded="false">
+        <span class="ticket-id">FLT-102</span>
+        <span class="ticket-title">Los pedidos no se registran correctamente en la base de datos</span>
+        <span class="badge badge-critico">Crítico</span>
+        <span class="badge badge-platform">Backend · API</span>
+        <span class="badge badge-status">Resuelto</span>
+        <span class="chevron">⌄</span>
+      </button>
+      <div class="ticket-body">
+        <div class="ticket-body-inner">
+          <h4>Diagnóstico</h4>
+          <ul>
+            <li><b>Condición de carrera:</b> se navega a otra pantalla antes de que el <code>Future</code> de guardado termine, perdiendo el resultado.</li>
+            <li><b>Errores silenciados:</b> un <code>try/catch</code> atrapa la excepción pero no la registra ni la muestra, dando la falsa sensación de éxito.</li>
+            <li><b>Desajuste de modelo:</b> los campos del <code>toJson()</code>/<code>fromJson()</code> en Dart no coinciden exactamente con el contrato de la API (nombres, tipos, anidamiento).</li>
+            <li><b>Falta de validación de respuesta:</b> se asume éxito sin comprobar el <code>statusCode</code> real de la petición.</li>
+            <li><b>Doble envío:</b> el botón de confirmar no se deshabilita, permitiendo pedidos duplicados o parcialmente registrados.</li>
+          </ul>
+
+          <h4>Qué revisar en el código</h4>
+          <ul>
+            <li>Cada bloque <code>try/catch</code> de la pantalla de checkout: ¿hace algo con la excepción o solo la "traga"?</li>
+            <li>Si hay un <code>await</code> antes de cualquier <code>Navigator.pop()</code> o cambio de pantalla tras guardar el pedido.</li>
+            <li>El mapeo de los modelos Dart contra la documentación real del endpoint (Postman/Swagger).</li>
+            <li>Si el botón de "Confirmar pedido" controla un estado de carga para evitar taps repetidos.</li>
+          </ul>
+
+          <h4>Solución propuesta</h4>
+          <ol>
+            <li>Validar explícitamente el <code>statusCode</code> de la respuesta antes de considerar el pedido como exitoso.</li>
+            <li>Deshabilitar el botón de envío mientras la petición está en curso.</li>
+            <li>Registrar y mostrar los errores reales al usuario en vez de silenciarlos.</li>
+            <li>Agregar una clave de idempotencia o verificación de duplicados en el backend.</li>
+            <li>Cubrir el flujo con una prueba de integración que simule fallos de red.</li>
+          </ol>
+
+          <div class="code-window">
+            <div class="code-window-bar"><span></span><span></span><span></span><span class="code-filename">checkout_controller.dart</span></div>
+            <pre><code>Future&lt;void&gt; confirmarPedido(Pedido pedido) async {
+  if (_enviando) return; <span class="cmt">// evita doble envío</span>
+  setState(() =&gt; _enviando = true);
+
+  try {
+    final response = await api.post(<span class="good">'/pedidos'</span>, body: pedido.toJson());
+
+    if (response.statusCode == 201) {
+      await _guardarLocal(pedido);
+      if (!mounted) return;
+      Navigator.pop(context, true);
+    } else {
+      throw PedidoException(<span class="good">'Servidor respondió ${response.statusCode}'</span>);
+    }
+  } catch (e) {
+    if (!mounted) return;
+    <span class="bad">_mostrarError('No se pudo registrar el pedido: $e');</span> <span class="cmt">// visible, no silenciado</span>
+  } finally {
+    if (mounted) setState(() =&gt; _enviando = false);
+  }
+}</code></pre>
+          </div>
+
+          <label class="resolve-toggle">
+            <input type="checkbox" class="resolve-checkbox" />
+            Marcar como estudiado / resuelto
+          </label>
+        </div>
+      </div>
+    </article>
+
+    <!-- TICKET 3 -->
+    <article class="ticket" data-severity="media" data-status="abierto">
+      <button class="ticket-header" aria-expanded="false">
+        <span class="ticket-id">FLT-103</span>
+        <span class="ticket-title">Mostrar productos en tiempo real cuando se actualiza el stock</span>
+        <span class="badge badge-media">Funcionalidad nueva</span>
+        <span class="badge badge-platform">Multiplataforma</span>
+        <span class="badge badge-status">Resuelto</span>
+        <span class="chevron">⌄</span>
+      </button>
+      <div class="ticket-body">
+        <div class="ticket-body-inner">
+          <h4>Cómo implementarlo</h4>
+          <ul>
+            <li>Exponer el stock como un <b>flujo de datos</b> (<code>Stream</code>) en vez de una sola petición HTTP: WebSocket, Firestore snapshots, o un <code>Stream.periodic</code> haciendo polling si no hay socket disponible.</li>
+            <li>Usar un <code>StreamController</code> para emitir cada actualización de stock que llegue del servidor.</li>
+            <li>Consumir ese stream en la UI con <code>StreamBuilder</code>, que reconstruye automáticamente la lista cada vez que llega un nuevo evento.</li>
+            <li>Gestionar el estado con un patrón reactivo (BLoC/Cubit, Provider o Riverpod) para que la lógica de negocio no viva dentro del widget.</li>
+          </ul>
+
+          <h4>Estructura recomendada</h4>
+          <ul>
+            <li><b>UI</b> → <code>StreamBuilder</code> que solo dibuja lo que recibe.</li>
+            <li><b>Bloc/Cubit</b> → orquesta el estado (cargando, con datos, error).</li>
+            <li><b>Repository</b> → abstrae de dónde viene el stock (socket, Firestore, polling).</li>
+            <li><b>DataSource</b> → la conexión real (cliente WebSocket, SDK de Firebase, etc.).</li>
+          </ul>
+
+          <div class="code-window">
+            <div class="code-window-bar"><span></span><span></span><span></span><span class="code-filename">stock_repository.dart</span></div>
+            <pre><code>class StockRepository {
+  final _controller = StreamController&lt;List&lt;Producto&gt;&gt;.broadcast();
+  Stream&lt;List&lt;Producto&gt;&gt; get productos$ =&gt; _controller.stream;
+
+  void escucharCambios() {
+    socket.on(<span class="good">'stock_actualizado'</span>, (data) {
+      final lista = (data as List).map((e) =&gt; Producto.fromJson(e)).toList();
+      _controller.add(lista);
+    });
+  }
+}
+
+<span class="cmt">// En la pantalla de catálogo</span>
+StreamBuilder&lt;List&lt;Producto&gt;&gt;(
+  stream: stockRepository.productos$,
+  builder: (context, snapshot) {
+    if (!snapshot.hasData) return const CircularProgressIndicator();
+    return ListView.builder(
+      itemCount: snapshot.data!.length,
+      itemBuilder: (_, i) =&gt; ProductoTile(snapshot.data![i]),
+    );
+  },
+);</code></pre>
+          </div>
+
+          <label class="resolve-toggle">
+            <input type="checkbox" class="resolve-checkbox" />
+            Marcar como estudiado / resuelto
+          </label>
+        </div>
+      </div>
+    </article>
+
+    <!-- TICKET 4 -->
+    <article class="ticket" data-severity="alto" data-status="abierto">
+      <button class="ticket-header" aria-expanded="false">
+        <span class="ticket-id">FLT-104</span>
+        <span class="ticket-title">Errores al navegar entre pantallas, solo en iOS</span>
+        <span class="badge badge-alto">Alto</span>
+        <span class="badge badge-platform">iOS</span>
+        <span class="badge badge-status">Resuelto</span>
+        <span class="chevron">⌄</span>
+      </button>
+      <div class="ticket-body">
+        <div class="ticket-body-inner">
+          <h4>Aspectos a analizar</h4>
+          <ul>
+            <li><b>Uso de <code>BuildContext</code> tras un gap asíncrono:</b> si se usa el <code>context</code> después de un <code>await</code> sin comprobar <code>context.mounted</code>, puede fallar de forma distinta según la plataforma.</li>
+            <li><b>Gestos de navegación nativos de iOS:</b> el swipe-back del sistema puede chocar con gestores de gestos personalizados (<code>GestureDetector</code>, <code>PageView</code>) y dejar la navegación en un estado inconsistente.</li>
+            <li><b>Plugins sin soporte completo en iOS:</b> revisar el <code>pubspec.yaml</code> por dependencias sin implementación nativa para iOS o con CocoaPods desactualizado.</li>
+            <li><b>Permisos faltantes en <code>Info.plist</code>:</b> iOS es más estricto; una pantalla que depende de cámara, ubicación, etc. puede fallar al entrar si falta la clave de permiso correspondiente.</li>
+            <li><b>SafeArea / notch:</b> layouts que no usan <code>SafeArea</code> pueden generar overflow visual o errores de render en ciertos dispositivos iOS.</li>
+          </ul>
+
+          <h4>Cómo investigarlo</h4>
+          <ol>
+            <li>Correr <code>flutter clean</code> seguido de <code>pod install</code> en la carpeta <code>ios/</code> para descartar problemas de dependencias nativas.</li>
+            <li>Probar en el simulador de Xcode y revisar la consola nativa, no solo la de Flutter, para ver el error real.</li>
+            <li>Buscar todo uso de <code>context</code> después de un <code>await</code> y agregar <code>if (!context.mounted) return;</code>.</li>
+            <li>Revisar el <code>Info.plist</code> contra cada funcionalidad sensible que use la pantalla afectada.</li>
+          </ol>
+
+          <div class="code-window">
+            <div class="code-window-bar"><span></span><span></span><span></span><span class="code-filename">detalle_navigation.dart</span></div>
+            <pre><code>Future&lt;void&gt; abrirDetalle(Producto producto) async {
+  final resultado = await Navigator.push(
+    context,
+    MaterialPageRoute(builder: (_) =&gt; DetalleScreen(producto)),
+  );
+
+  <span class="bad">// ❌ usar "context" aquí sin chequear puede fallar tras el await</span>
+  <span class="good">if (!context.mounted) return;</span> <span class="cmt">// ✅ chequeo recomendado (Dart 3)</span>
+  if (resultado == true) {
+    setState(() =&gt; _actualizarLista());
+  }
+}</code></pre>
+          </div>
+
+          <label class="resolve-toggle">
+            <input type="checkbox" class="resolve-checkbox" />
+            Marcar como estudiado / resuelto
+          </label>
+        </div>
+      </div>
+    </article>
+
+  </main>
+
+  <footer>case study · 4/4 tickets · Flutter &amp; Dart</footer>
+</div>
+
+<script>
+(function(){
+  const tickets = Array.from(document.querySelectorAll('.ticket'));
+  const headers = Array.from(document.querySelectorAll('.ticket-header'));
+  const checkboxes = Array.from(document.querySelectorAll('.resolve-checkbox'));
+  const filterBtns = Array.from(document.querySelectorAll('.filter-btn'));
+  const toggleAllBtn = document.getElementById('toggle-all');
+
+  function setExpanded(header, expand){
+    const body = header.nextElementSibling;
+    header.setAttribute('aria-expanded', expand ? 'true' : 'false');
+    if(expand){
+      body.style.maxHeight = body.scrollHeight + 'px';
+    } else {
+      body.style.maxHeight = '0px';
+    }
+  }
+
+  headers.forEach(header => {
+    header.addEventListener('click', () => {
+      const isOpen = header.getAttribute('aria-expanded') === 'true';
+      setExpanded(header, !isOpen);
+    });
+  });
+
+  // Keep open panels correctly sized if window resizes (wrapping badges etc.)
+  window.addEventListener('resize', () => {
+    headers.forEach(header => {
+      if(header.getAttribute('aria-expanded') === 'true'){
+        const body = header.nextElementSibling;
+        body.style.maxHeight = body.scrollHeight + 'px';
+      }
+    });
+  });
+
+  let allExpanded = false;
+  toggleAllBtn.addEventListener('click', () => {
+    allExpanded = !allExpanded;
+    headers.forEach(header => setExpanded(header, allExpanded));
+    toggleAllBtn.textContent = allExpanded ? 'Colapsar todo' : 'Expandir todo';
+  });
+
+  function updateStats(){
+    const resolved = tickets.filter(t => t.dataset.status === 'resuelto').length;
+    document.getElementById('resolved-count').textContent = resolved + '/' + tickets.length;
+    const pct = Math.round((resolved / tickets.length) * 100);
+    document.getElementById('progress-pct').textContent = pct + '%';
+    document.getElementById('progress-fill').style.width = pct + '%';
+  }
+
+  checkboxes.forEach(cb => {
+    cb.addEventListener('change', () => {
+      const ticket = cb.closest('.ticket');
+      ticket.dataset.status = cb.checked ? 'resuelto' : 'abierto';
+      updateStats();
+      applyFilter(currentFilter);
+    });
+  });
+
+  let currentFilter = 'todos';
+  function applyFilter(filter){
+    currentFilter = filter;
+    tickets.forEach(t => {
+      const matches = filter === 'todos' || t.dataset.status === filter;
+      t.classList.toggle('hidden', !matches);
+    });
+  }
+
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      applyFilter(btn.dataset.filter);
+    });
+  });
+
+  updateStats();
+})();
+</script>
+</body>
+</html>
